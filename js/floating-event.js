@@ -45,7 +45,7 @@
     };
 
     /* Tiny, low-volume chimes; called only from direct user interaction. */
-    const playHalloweenChime = (action) => {
+    const playPromoChime = (action) => {
         try {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             if (!AudioContextClass) return;
@@ -82,14 +82,14 @@
     };
 
     const minimizePromo = () => {
-        playHalloweenChime('minimize');
+        playPromoChime('minimize');
         applyState('minimized');
         saveState('minimized');
         restoreButton.focus({ preventScroll: true });
     };
 
     const restorePromo = () => {
-        playHalloweenChime('restore');
+        playPromoChime('restore');
         applyState('open');
         saveState('open');
         closeButton.focus({ preventScroll: true });

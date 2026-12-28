@@ -7,7 +7,7 @@ html {
     background-image:
         radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.09) 0%, transparent 70%),
         linear-gradient(180deg, rgba(5, 7, 12, 0.14) 0%, rgba(5, 7, 12, 0.22) 52%, rgba(5, 7, 12, 0.34) 100%),
-        url("../assets/bg/background.jpg");
+        url("../assets/bg/bg-new.webp");
     background-repeat: no-repeat;
     background-position: center top, center top, center center;
     background-attachment: fixed;
@@ -34,7 +34,7 @@ html.reading-mode {
         linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
         radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.09) 0%, transparent 70%),
         linear-gradient(180deg, rgba(5, 7, 12, 0.14) 0%, rgba(5, 7, 12, 0.22) 52%, rgba(5, 7, 12, 0.34) 100%),
-        url("../assets/bg/background.jpg");
+        url("../assets/bg/bg-new.webp");
     background-repeat: no-repeat;
     background-position: center top, center top, center top, center center;
     background-attachment: fixed;
@@ -158,7 +158,7 @@ body > header,
 }
 
 /* ========================================================================== */
-/* FLOATING EVENT PROMOTION: persistent, accessible Halloween tombstone       */
+/* FLOATING EVENT PROMOTION: persistent, accessible seasonal artwork       */
 /* ========================================================================== */
 #floating-event-promo {
     position: fixed;
@@ -231,7 +231,7 @@ body > header,
     transform: scale(1.06);
 }
 
-/* Discrete tombstone tab shown when the artwork is minimized. */
+/* Discrete winter-themed tab shown when the artwork is minimized. */
 #floating-event-promo .floating-event-promo__restore {
     display: none;
     width: 76px;
@@ -242,17 +242,17 @@ body > header,
     align-items: center;
     justify-content: center;
     gap: 3px;
-    border: 1px solid rgba(251, 191, 36, 0.52);
-    border-radius: 48% 48% 9px 9px / 27% 27% 9px 9px;
+    border: 1px solid rgba(186, 230, 253, 0.62);
+    border-radius: 16px;
     background:
-        radial-gradient(circle at 50% 8%, rgba(249, 115, 22, 0.18), transparent 46%),
-        linear-gradient(155deg, rgba(44, 35, 47, 0.97), rgba(12, 15, 29, 0.97) 65%, rgba(39, 22, 19, 0.98));
-    color: #fef3c7;
+        radial-gradient(circle at 50% 8%, rgba(147, 197, 253, 0.24), transparent 46%),
+        linear-gradient(155deg, rgba(30, 58, 88, 0.97), rgba(12, 24, 43, 0.97) 65%, rgba(21, 40, 62, 0.98));
+    color: #eff6ff;
     box-shadow:
-        inset 0 0 0 3px rgba(251, 191, 36, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 0 0 3px rgba(186, 230, 253, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
         0 8px 24px rgba(0, 0, 0, 0.42),
-        0 0 18px rgba(249, 115, 22, 0.11);
+        0 0 18px rgba(125, 211, 252, 0.13);
     font-family: 'Inter', 'Segoe UI', sans-serif;
     cursor: pointer;
     text-align: center;
@@ -261,32 +261,23 @@ body > header,
 }
 
 #floating-event-promo .floating-event-promo__restore:hover {
-    border-color: rgba(253, 224, 71, 0.88);
+    border-color: rgba(224, 242, 254, 0.94);
     box-shadow:
-        inset 0 0 0 3px rgba(251, 191, 36, 0.1),
+        inset 0 0 0 3px rgba(186, 230, 253, 0.12),
         0 10px 26px rgba(0, 0, 0, 0.46),
-        0 0 22px rgba(249, 115, 22, 0.2);
+        0 0 22px rgba(125, 211, 252, 0.22);
     transform: translateY(-2px);
 }
 
-.floating-event-promo__tombstone-icon {
-    color: #fdba74;
-    font-size: 21px;
+.floating-event-promo__restore-icon {
+    color: #e0f2fe;
+    font-size: 23px;
     line-height: 1;
-    filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.24));
+    filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.38));
 }
 
-.floating-event-promo__tombstone-rip {
-    color: #fef3c7;
-    font-family: Georgia, serif;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    line-height: 1.1;
-}
-
-.floating-event-promo__tombstone-label {
-    color: #fdba74;
+.floating-event-promo__restore-label {
+    color: #bfdbfe;
     font-size: 8px;
     font-weight: 900;
     letter-spacing: 0.12em;

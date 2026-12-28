@@ -39,9 +39,9 @@
             visitMir4: 'Visitar MIR4 Global', visitGitHub: 'Visitar GitHub', visitChatGPT: 'Visitar ChatGPT', visitGemini: 'Visitar Gemini',
             copyrightSuffix: '. Proyecto comunitario independiente.',
             legal: 'Las marcas se muestran con fines de reconocimiento y pertenecen a sus respectivos titulares.',
-            promoAria: 'Evento destacado Bicheon Phantom Night',
-            promoLinkAria: 'Ver los detalles del evento Bicheon Phantom Night (se abre en una pestaña nueva)',
-            promoAlt: 'Bicheon Phantom Night, evento de MIR4 Global del 27 de octubre al 23 de noviembre de 2026',
+            promoAria: 'Evento destacado Snowy Night Wish Festival',
+            promoLinkAria: 'Ver los detalles de Snowy Night Wish Festival (se abre en una pestaña nueva)',
+            promoAlt: 'Snowy Night Wish Festival, evento de MIR4 Global hasta el 18 de enero de 2027 a las 23:59 (UTC+8)',
             promoClose: 'Minimizar la promoción del evento',
             promoRestore: 'Mostrar la promoción del evento',
             promoRestoreTitle: 'Mostrar evento',
@@ -84,9 +84,9 @@
             visitMir4: 'Visitar MIR4 Global', visitGitHub: 'Visitar GitHub', visitChatGPT: 'Visitar ChatGPT', visitGemini: 'Visitar Gemini',
             copyrightSuffix: '. Projeto comunitário independente.',
             legal: 'As marcas são exibidas para fins de reconhecimento e pertencem aos seus respectivos titulares.',
-            promoAria: 'Evento em destaque Bicheon Phantom Night',
-            promoLinkAria: 'Ver detalhes do evento Bicheon Phantom Night (abre em uma nova aba)',
-            promoAlt: 'Bicheon Phantom Night, evento de MIR4 Global de 27 de outubro a 23 de novembro de 2026',
+            promoAria: 'Evento em destaque Snowy Night Wish Festival',
+            promoLinkAria: 'Ver detalhes de Snowy Night Wish Festival (abre em uma nova aba)',
+            promoAlt: 'Snowy Night Wish Festival, evento de MIR4 Global até 18 de janeiro de 2027 às 23:59 (UTC+8)',
             promoClose: 'Minimizar a promoção do evento',
             promoRestore: 'Mostrar a promoção do evento',
             promoRestoreTitle: 'Mostrar evento',
@@ -129,9 +129,9 @@
             visitMir4: 'Visit MIR4 Global', visitGitHub: 'Visit GitHub', visitChatGPT: 'Visit ChatGPT', visitGemini: 'Visit Gemini',
             copyrightSuffix: '. Independent community project.',
             legal: 'These brands are shown for recognition purposes and belong to their respective owners.',
-            promoAria: 'Featured event Bicheon Phantom Night',
-            promoLinkAria: 'View Bicheon Phantom Night event details (opens in a new tab)',
-            promoAlt: 'Bicheon Phantom Night, a MIR4 Global event running October 27 through November 23, 2026',
+            promoAria: 'Featured event Snowy Night Wish Festival',
+            promoLinkAria: 'View Snowy Night Wish Festival event details (opens in a new tab)',
+            promoAlt: 'Snowy Night Wish Festival, a MIR4 Global event running through January 18, 2027 at 23:59 (UTC+8)',
             promoClose: 'Minimize event promotion',
             promoRestore: 'Show event promotion',
             promoRestoreTitle: 'Show event',
@@ -229,7 +229,7 @@
         setAttribute('#floating-event-promo .floating-event-promo__close', 'title', t.promoClose);
         setAttribute('#floating-event-promo .floating-event-promo__restore', 'aria-label', t.promoRestore);
         setAttribute('#floating-event-promo .floating-event-promo__restore', 'title', t.promoRestoreTitle);
-        setText('#floating-event-promo .floating-event-promo__tombstone-label', t.promoBadge);
+        setText('#floating-event-promo .floating-event-promo__restore-label', t.promoBadge);
     }
 
     document.addEventListener('mir4ve:languagechange', event => {

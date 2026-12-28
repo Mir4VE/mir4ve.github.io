@@ -1,7 +1,7 @@
 /* MIR4VE offline app shell cache. */
 'use strict';
 
-const CACHE_NAME = 'mir4ve-shell-local-v3';
+const CACHE_NAME = 'mir4ve-shell-local-v6';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/styles.css', './css/visual-enhancements.css',

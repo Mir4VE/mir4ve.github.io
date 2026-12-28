@@ -23,14 +23,14 @@
                 if (this._tested && this.available) return true;
                 try {
                     const storage = window.localStorage;
-                    const testKey = '__mir4_timer_storage_test__';
-                    storage.setItem(testKey, '1');
-                    this.available = storage.getItem(testKey) === '1';
-                    storage.removeItem(testKey);
-                    this._tested = this.available;
-                    if (!this.available) {
-                        console.warn('[TIMERS] La prueba de almacenamiento local no pudo verificarse. Se volverá a intentar.');
+                    if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') {
+                        throw new Error('La API de almacenamiento local no está disponible.');
                     }
+                    // Check access without writing a probe key: a full quota must not prevent
+                    // the app from replacing an existing preference with a smaller value.
+                    storage.getItem('__mir4_timer_storage_access_probe__');
+                    this.available = true;
+                    this._tested = true;
                 } catch (error) {
                     // Do not permanently cache a failed probe: browser privacy policies or
                     // embedded contexts can change while the page is open.
@@ -51,6 +51,7 @@
                     return window.localStorage.getItem(key);
                 } catch (error) {
                     this.available = false;
+                    this._tested = false;
                     console.warn('[TIMERS] No se pudo leer almacenamiento local:', key, error);
                     return null;
                 }
@@ -58,11 +59,20 @@
             setItem(key, value) {
                 try {
                     if (!this._test()) return false;
-                    window.localStorage.setItem(key, String(value));
+                    const serializedValue = String(value);
+                    window.localStorage.setItem(key, serializedValue);
                     // Verify the write rather than silently claiming persistence.
-                    return window.localStorage.getItem(key) === String(value);
+                    const savedValue = window.localStorage.getItem(key);
+                    if (savedValue !== serializedValue) {
+                        this.available = false;
+                        this._tested = false;
+                        console.error('[TIMERS] La preferencia no se pudo verificar después de guardarla:', key);
+                        return false;
+                    }
+                    return true;
                 } catch (error) {
                     this.available = false;
+                    this._tested = false;
                     console.error(
                         '[TIMERS] No se pudo guardar la preferencia:', key, error,
                         'Comprueba que estás usando siempre el mismo dominio HTTPS y que el navegador no bloquea el almacenamiento del sitio.'
@@ -71,23 +81,20 @@
                 }
             }
         };
-        // Save pending preference changes when the document is backgrounded or closed.
-        // This supplements immediate saves; it does not rely on unload firing.
-        window.addEventListener('pagehide', () => {
-            try {
-                appStorage.setItem(STORAGE_LANG, currentLang);
-                appStorage.setItem(serverPreferenceKey(STORAGE_MASTER_ALERT), String(globalAudioEnabled));
-                appStorage.setItem(serverPreferenceKey(STORAGE_BELLS), JSON.stringify(cardBellStates));
-                try { sessionStorage.setItem(STORAGE_SERVER, currentServer); } catch (error) {}
-                appStorage.setItem(STORAGE_TIME_FORMAT, timeFormat);
-                saveAudioPreferences();
-                appStorage.setItem(STORAGE_ACTIVE_TAB, currentTab);
-                const about = document.getElementById('about-view');
-                appStorage.setItem(STORAGE_ACTIVE_VIEW, about && !about.classList.contains('hidden') ? 'about' : 'home');
-            } catch (error) {
-                console.warn('[TIMERS] No se pudieron sincronizar todas las preferencias al cerrar:', error);
-            }
-        });
+        // Save a complete preference snapshot when the page is backgrounded or closed.
+        // Every interactive setting is also saved immediately when it changes.
+        function persistAllPreferences() {
+            const about = document.getElementById('about-view');
+            appStorage.setItem(STORAGE_LANG, currentLang);
+            appStorage.setItem(STORAGE_SERVER, currentServer);
+            appStorage.setItem(serverPreferenceKey(STORAGE_MASTER_ALERT), String(globalAudioEnabled));
+            appStorage.setItem(serverPreferenceKey(STORAGE_BELLS), JSON.stringify(cardBellStates));
+            appStorage.setItem(STORAGE_TIME_FORMAT, timeFormat);
+            saveAudioPreferences();
+            appStorage.setItem(STORAGE_ACTIVE_TAB, currentTab);
+            appStorage.setItem(STORAGE_ACTIVE_VIEW, about && !about.classList.contains('hidden') ? 'about' : 'home');
+        }
+        window.addEventListener('pagehide', persistAllPreferences);
         // Probe storage immediately. localStorage persists across reloads and browser restarts
         // when this page is opened from the same HTTPS origin and the user has not cleared site data.
         appStorage._test();
@@ -241,10 +248,19 @@
             EU: { offset: 2, label: 'EU', utc: 'UTC+2' },
             SA: { offset: -3, label: 'SA', utc: 'UTC-3' }
         };
-        let savedServer = null;
-        try { savedServer = sessionStorage.getItem(STORAGE_SERVER); } catch (error) {}
-        if (!Object.prototype.hasOwnProperty.call(SERVER_CONFIG, savedServer)) savedServer = appStorage.getItem(STORAGE_SERVER);
+        // Persistent storage is authoritative. sessionStorage is consulted only once as a
+        // migration fallback for versions that stored the selected Global in the old place.
+        let savedServer = appStorage.getItem(STORAGE_SERVER);
+        if (!Object.prototype.hasOwnProperty.call(SERVER_CONFIG, savedServer)) {
+            try {
+                const legacySessionServer = sessionStorage.getItem(STORAGE_SERVER);
+                if (Object.prototype.hasOwnProperty.call(SERVER_CONFIG, legacySessionServer)) {
+                    savedServer = legacySessionServer;
+                }
+            } catch (error) {}
+        }
         let currentServer = Object.prototype.hasOwnProperty.call(SERVER_CONFIG, savedServer) ? savedServer : 'NA';
+        appStorage.setItem(STORAGE_SERVER, currentServer);
         // Timestamp of entry into the currently selected Global. An alert window that
         // began before this timestamp is considered missed; it must never catch up later.
         let currentServerEnteredAt = Date.now();
@@ -254,7 +270,7 @@
             const serverValue = appStorage.getItem(serverPreferenceKey(baseKey));
             return serverValue !== null ? serverValue : (legacyFallback === null ? appStorage.getItem(baseKey) : legacyFallback);
         }
-        let globalAudioEnabled = getServerPreference(STORAGE_MASTER_ALERT) === 'true';
+        let globalAudioEnabled = false;
 
         // Format each event's configured duration independently (minutes are defined per event).
         function formatActiveDuration(durationMin) {
@@ -461,22 +477,35 @@
             return `--boss-icon-gradient-start:${start};--boss-icon-gradient-end:${end};`;
         }
 
-        // Restore individual bell states from LocalStorage
+        // Restore each Global's alert preferences independently. These keys are scoped by
+        // server, so this loader must run both at startup and whenever the selected Global changes.
         let cardBellStates = {};
-        try {
-            const savedBells = JSON.parse(getServerPreference(STORAGE_BELLS));
-            if (savedBells && typeof savedBells === 'object') {
-                cardBellStates = savedBells;
-            }
-        } catch(e) {}
+        function loadBellPreferences() {
+            globalAudioEnabled = getServerPreference(STORAGE_MASTER_ALERT) === 'true';
+            cardBellStates = {};
+            try {
+                const savedBells = JSON.parse(getServerPreference(STORAGE_BELLS));
+                if (savedBells && typeof savedBells === 'object' && !Array.isArray(savedBells)) {
+                    cardBellStates = savedBells;
+                }
+            } catch (error) {}
 
-        // Each scheduled occurrence (event + exact time) owns its own audio-alert state.
-        // Legacy event-level values remain as defaults for occurrence cards not yet customized.
-        EVENT_DEFINITIONS.forEach(e => {
-            if (cardBellStates[e.id] === undefined) {
-                cardBellStates[e.id] = globalAudioEnabled;
-            }
-        });
+            // Legacy event-level values remain as defaults for occurrence cards not yet customized.
+            EVENT_DEFINITIONS.forEach(eventDef => {
+                if (cardBellStates[eventDef.id] === undefined) {
+                    cardBellStates[eventDef.id] = globalAudioEnabled;
+                }
+            });
+            globalAudioEnabled = EVENT_DEFINITIONS.some(eventDef =>
+                eventDef.schedule.some(([startH, startM]) => {
+                    const key = getOccurrenceBellKey(eventDef.id, startH, startM);
+                    return cardBellStates[key] === undefined
+                        ? Boolean(cardBellStates[eventDef.id])
+                        : Boolean(cardBellStates[key]);
+                })
+            );
+        }
+        loadBellPreferences();
 
         function getOccurrenceBellKey(eventId, startH, startM) {
             return `${eventId}__${String(startH).padStart(2, '0')}${String(startM).padStart(2, '0')}`;
@@ -1779,9 +1808,14 @@
             alertPreLock = false;
             setPreviewPageLock(false);
             currentServer = server;
+            // Save the selected Global persistently; sessionStorage caused it to reset
+            // after the browser session ended.
+            appStorage.setItem(STORAGE_SERVER, currentServer);
+            try { sessionStorage.removeItem(STORAGE_SERVER); } catch (error) {}
+            loadBellPreferences();
             loadAudioPreferences();
             currentServerEnteredAt = Date.now();
-            try { sessionStorage.setItem(STORAGE_SERVER, currentServer); } catch (error) {}
+            renderMasterAlertUI();
             // Avoid false start/end sounds caused by switching the clock's reference region.
             suppressTransitionSounds = true;
             renderServerSelection();
@@ -2853,7 +2887,6 @@
                 const db = firebase.database();
                 const connectedRef = db.ref('.info/connected');
                 const presenceRoot = db.ref('mir4-presence/na-server');
-                let ipRef = null;
                 let lastConnectionRef = null;
                 let registeredUid = null;
                 let registrationInProgress = false;
@@ -2885,30 +2918,24 @@
                         if (ipConnectionListeners.has(ipKey)) return;
                         const connectionsRef = ipSnapshot.ref.child('connections');
                         const onConnectionsChanged = connectionsSnapshot => {
+                            // `connections` now contains one child per anonymous Firebase UID,
+                            // with a random child per tab/session. An IP stays active while any UID
+                            // still has at least one connection. Empty parents are removed by RTDB.
                             const hasConnections = connectionsSnapshot.exists() && connectionsSnapshot.numChildren() > 0;
                             activeIpNodes.set(ipKey, hasConnections);
                             renderOnlineCount();
-
-                            // Best-effort cleanup of empty IP nodes while at least one page is online.
-                            // The transaction prevents deleting a node if another tab/device connects concurrently.
-                            if (!hasConnections) {
-                                ipSnapshot.ref.transaction(current => {
-                                    if (current == null) return;
-                                    const connections = current.connections;
-                                    if (!connections || Object.keys(connections).length === 0) return null;
-                                    return;
-                                }).catch(error => console.warn('No se pudo limpiar un nodo de presencia vacío:', error));
-                            }
                         };
                         ipConnectionListeners.set(ipKey, { ref: connectionsRef, handler: onConnectionsChanged });
                         connectionsRef.on('value', onConnectionsChanged, error => {
+                            const code = error && error.code ? ` (${error.code})` : '';
                             console.error('Error leyendo conexiones de IP:', error);
-                            counter.title = 'Error leyendo conexiones activas. Revisa las reglas de Firebase.';
+                            counter.title = `Firebase rechazó la lectura de conexiones${code}. Revisa las reglas de Realtime Database.`;
                         });
                     };
                     presenceRoot.on('child_added', onIpAdded, error => {
                         counter.textContent = '—';
-                        counter.title = 'Firebase no permite leer el contador. Revisa las reglas de Realtime Database.';
+                        const code = error && error.code ? ` (${error.code})` : '';
+                        counter.title = `Firebase rechazó la lectura del contador${code}. Revisa las reglas de Realtime Database.`;
                         console.error('Error leyendo presencia en tiempo real:', error);
                     });
                     presenceRoot.on('child_removed', ipSnapshot => {
@@ -2925,21 +2952,24 @@
                         registrationInProgress = true;
                         try {
                             const ipHash = await (ipHashPromise || (ipHashPromise = getPublicIpHash().catch(error => { ipHashPromise = null; throw error; })));
-                            ipRef = presenceRoot.child(ipHash);
-                            const connectionsRef = ipRef.child('connections');
+                            const ipRef = presenceRoot.child(ipHash);
+                            // Place each session beneath its authenticated UID. This lets RTDB
+                            // rules authorize a user to remove only their own sessions, including
+                            // server-side onDisconnect cleanup, without opening public writes.
+                            const connectionsRef = ipRef.child('connections').child(registeredUid);
                             const connectionRef = connectionsRef.push();
                             // Register disconnect cleanup before writing presence.
                             await connectionRef.onDisconnect().remove();
                             await connectionRef.set({
-                                uid: registeredUid,
                                 connectedAt: firebase.database.ServerValue.TIMESTAMP,
                                 page: 'DarkOmens'
                             });
                             lastConnectionRef = connectionRef;
                             presenceConnectionRegistered = firebaseConnected;
-                            counter.title = 'Presencia agrupada por IP pública: otras pestañas, navegadores o dispositivos con la misma IP no aumentan el contador.';
+                            counter.title = 'Conexiones activas agrupadas por IP pública. Varias pestañas o dispositivos detrás de la misma IP cuentan como una.';
                         } catch (error) {
-                            counter.title = 'No se pudo registrar la IP. Comprueba la conexión y las reglas de Firebase.';
+                            const code = error && error.code ? ` (${error.code})` : '';
+                            counter.title = `No se pudo registrar esta conexión${code}. Comprueba Authentication y las reglas de Realtime Database.`;
                             console.error('No se pudo registrar la presencia por IP:', error);
                         } finally {
                             registrationInProgress = false;
@@ -2949,11 +2979,32 @@
                     connectedRef.on('value', snapshot => {
                         firebaseConnected = snapshot.val() === true;
                         if (!firebaseConnected) {
+                            counter.textContent = '—';
+                            counter.title = 'Conectando con Firebase Realtime Database…';
                             presenceConnectionRegistered = false;
                             lastConnectionRef = null;
                             return;
                         }
+
+                        // A genuinely empty database is a valid state and must display 0,
+                        // not remain stuck on the loading placeholder.
+                        presenceRoot.once('value').then(rootSnapshot => {
+                            if (firebaseConnected && rootSnapshot.numChildren() === 0) {
+                                activeIpNodes.clear();
+                                renderOnlineCount();
+                            }
+                        }).catch(error => {
+                            const code = error && error.code ? ` (${error.code})` : '';
+                            counter.textContent = '—';
+                            counter.title = `Firebase rechazó la lectura inicial${code}. Revisa las reglas de Realtime Database.`;
+                            console.error('No se pudo obtener el estado inicial de presencia:', error);
+                        });
                         registerPresenceIfConnected();
+                    }, error => {
+                        counter.textContent = '—';
+                        const code = error && error.code ? ` (${error.code})` : '';
+                        counter.title = `No se pudo comprobar la conexión con Firebase${code}.`;
+                        console.error('Error comprobando conexión con Firebase:', error);
                     });
 
                     // Remove this connection when the page closes; onDisconnect is the fallback.
@@ -2962,12 +3013,14 @@
                     }, { once: true });
                 }).catch(error => {
                     counter.textContent = '—';
-                    counter.title = 'Activa Authentication > Sign-in method > Anonymous en Firebase.';
+                    const code = error && error.code ? ` (${error.code})` : '';
+                    counter.title = `Firebase no pudo autenticar al visitante${code}. Comprueba que el proveedor Anonymous está habilitado.`;
                     console.error('Error de autenticación anónima Firebase:', error);
                 });
             } catch (error) {
                 counter.textContent = '—';
-                counter.title = 'No se pudo iniciar el contador. Revisa la configuración de Firebase.';
+                const code = error && error.code ? ` (${error.code})` : '';
+                counter.title = `No se pudo iniciar el contador${code}. Revisa la configuración de Firebase y la carga de sus SDK.`;
                 console.error('Error inicializando Firebase:', error);
             }
         }
