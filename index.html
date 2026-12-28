@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#05070c">
+    <meta name="color-scheme" content="dark">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script>
+        try { if (localStorage.getItem('mir4ve-reading-mode') === 'true') document.documentElement.classList.add('reading-mode'); } catch (_) {}
+    </script>
+    <title>TIMERS | Mir4VE</title>
+    <meta name="description" content="Consulta los horarios de todos los eventos de MIR4 Global en tiempo real. Temporizadores, regiones y alertas para la comunidad.">
+    <link rel="canonical" href="https://mir4ve.github.io/">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="icon" href="favicon-16.png" type="image/png" sizes="16x16">
+    <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mir4ve.github.io/">
+    <meta property="og:site_name" content="DARKOMENS | COMMUNITY">
+    <meta property="og:title" content="TIMERS | Mir4VE">
+    <meta property="og:description" content="Consulta los horarios de todos los eventos de MIR4 Global en tiempo real. Temporizadores, regiones y alertas para la comunidad.">
+    <meta property="og:image" content="https://mir4ve.github.io/og-image.png">
+    <meta property="og:image:secure_url" content="https://mir4ve.github.io/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="TIMERS | Mir4VE — horarios de eventos de MIR4 Global">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TIMERS | Mir4VE">
+    <meta name="twitter:description" content="Consulta los horarios de todos los eventos de MIR4 Global en tiempo real. Temporizadores, regiones y alertas para la comunidad.">
+    <meta name="twitter:image" content="https://mir4ve.github.io/og-image.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase Realtime Database: live presence counter (requires your Firebase project config below). -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    
+    <script src="js/tailwind-config.js"></script>
+        <link rel="stylesheet" href="css/styles.css">
+        <!-- Visual enhancements: responsive background and floating event promotion. -->
+        <link rel="stylesheet" href="css/visual-enhancements.css">
+
+</head>
+<body class="p-3 sm:p-6 select-none custom-scrollbar">
+
+    <!-- TOP HEADER BAR -->
+    <header class="relative z-50 max-w-7xl mx-auto mb-6 bg-brand-card/90 border border-brand-border/80 rounded-2xl p-4 shadow-2xl flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- LOGO & BRAND -->
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-300 flex items-center justify-center text-black text-xl shadow-lg shadow-amber-500/20 font-black">
+                <i class="fa-solid fa-dragon"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    
+                    <div class="relative" id="server-picker">
+                        <button type="button" id="server-select" onclick="toggleServerMenu()" aria-haspopup="true" aria-expanded="false" class="text-[10px] font-bold px-2 py-1 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30 font-orbitron inline-flex items-center gap-1.5 hover:bg-amber-500/30 transition-colors">
+                            <span id="server-select-label">GLOBAL▸ NA</span><i class="fa-solid fa-chevron-down text-[9px]"></i>
+                        </button>
+                        <div id="server-menu" class="hidden absolute left-0 top-full mt-2 min-w-[145px] p-1.5 rounded-xl border border-brand-border bg-brand-card shadow-2xl z-[80]">
+                            <button type="button" data-server="NA" onclick="selectServer('NA')" class="server-option w-full text-left rounded-lg px-3 py-2 text-xs font-bold hover:bg-slate-700/60">NA <span class="float-right text-slate-400">UTC-4</span></button>
+                            <button type="button" data-server="ASIA" onclick="selectServer('ASIA')" class="server-option w-full text-left rounded-lg px-3 py-2 text-xs font-bold hover:bg-slate-700/60">ASIA <span class="float-right text-slate-400">UTC+8</span></button>
+                            <button type="button" data-server="INMENA" onclick="selectServer('INMENA')" class="server-option w-full text-left rounded-lg px-3 py-2 text-xs font-bold hover:bg-slate-700/60">INMENA <span class="float-right text-slate-400">UTC+6</span></button>
+                            <button type="button" data-server="EU" onclick="selectServer('EU')" class="server-option w-full text-left rounded-lg px-3 py-2 text-xs font-bold hover:bg-slate-700/60">EU <span class="float-right text-slate-400">UTC+2</span></button>
+                            <button type="button" data-server="SA" onclick="selectServer('SA')" class="server-option w-full text-left rounded-lg px-3 py-2 text-xs font-bold hover:bg-slate-700/60">SA <span class="float-right text-slate-400">UTC-3</span></button>
+                        </div>
+                    </div>
+                    
+                    <button id="time-format-toggle" type="button" onclick="toggleTimeFormat()" aria-label="Cambiar formato horario" title="Cambiar entre formato de 24 y 12 horas">24H</button>
+                    <button id="reading-mode-toggle" type="button" aria-label="Oscurecer el fondo de la página" title="Oscurecer el fondo de la página" aria-pressed="false">
+                        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                    </button>
+                    <span id="online-pill" class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border border-emerald-500/20" title="Usuarios con conexión activa a esta página">
+                        <i class="fa-solid fa-eye text-[10px] animate-pulse" aria-hidden="true"></i>
+                        <span id="online-counter" aria-live="polite" title="Contador de sesiones activas">—</span> <span id="lbl-online">online</span>
+                    </span>
+                </div>
+                <div id="brand-subline" class="flex items-center flex-wrap gap-3 mt-1 text-xs text-slate-400">
+                    <div id="header-time-counters" aria-label="Relojes y reinicio semanal">
+                        <div class="header-time-chip server-clock-panel"><span id="lbl-server-time" class="header-time-label">HORA SERVIDOR</span><span id="server-clock" class="header-time-value">00 : 00 : 00</span></div>
+                        <div class="header-time-chip"><span id="lbl-local-time" class="header-time-label">HORA LOCAL</span><span id="local-clock" class="header-time-value">00 : 00 : 00</span></div>
+                        <div class="header-time-chip"><span id="lbl-week-reset" class="header-time-label">REINICIO SEMANAL</span><span id="week-reset-clock" class="header-time-value">—</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header controls remain independent of the local notification service. -->
+        <!-- HEADER RIGHT CONTROLS: fixed order requested -->
+        <div id="header-controls" class="flex flex-wrap items-center gap-2.5 ml-auto">
+            <!-- SPONSOR FIRST -->
+            <a id="sponsor-btn" href="https://www.youtube.com/@NDS.Beatsong/" target="_blank" rel="noopener noreferrer" aria-label="Sponsor: NDS Beatsong YouTube channel" class="group flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-xl border border-slate-500/30 bg-white/5 px-3 py-1.5 text-white transition-all duration-200 hover:border-amber-300/60 hover:bg-amber-500/10">
+                <i class="fa-brands fa-youtube text-base" aria-hidden="true"></i>
+                <span class="font-orbitron text-[9px] font-bold tracking-wider" id="sponsor-label" data-i18n="sponsor">SPONSOR</span>
+            </a>
+
+            <!-- LANGUAGE SELECTOR -->
+            <div class="relative" id="language-picker">
+                <button type="button" id="lang-select" onclick="toggleLanguageMenu()" aria-haspopup="true" aria-expanded="false" class="bg-brand-dark/90 text-xs text-slate-200 border border-brand-border font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 cursor-pointer flex items-center gap-2 min-h-[40px]">
+                    <img id="lang-flag" src="https://flagcdn.com/w40/ve.png" alt="" width="20" height="15" class="rounded-sm object-cover">
+                    <span id="lang-label">Español</span><i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                </button>
+                <div id="lang-menu" class="hidden absolute right-0 top-full mt-2 min-w-[155px] p-1.5 rounded-xl border border-brand-border bg-brand-card shadow-2xl z-50">
+                    <button type="button" onclick="changeLanguage('es')" class="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-slate-700/60"><img src="https://flagcdn.com/w40/ve.png" alt="Bandera de Venezuela" width="20" height="15" class="rounded-sm"> Español</button>
+                    <button type="button" onclick="changeLanguage('pt')" class="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-slate-700/60"><img src="https://flagcdn.com/w40/br.png" alt="Bandeira do Brasil" width="20" height="15" class="rounded-sm"> Português</button>
+                    <button type="button" onclick="changeLanguage('en')" class="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-slate-700/60"><img src="https://flagcdn.com/w40/us.png" alt="US flag" width="20" height="15" class="rounded-sm"> English</button>
+                </div>
+            </div>
+
+            <div id="nav-buttons" class="flex items-center gap-2">
+              <button type="button" id="home-nav-btn" onclick="showHomeView()" aria-label="Inicio" title="Inicio" class="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-extrabold text-amber-200 transition hover:border-amber-300/60 hover:bg-amber-500/20"><i class="fa-solid fa-house"></i><span id="home-nav-label">INICIO</span></button>
+              <button type="button" id="about-nav-btn" onclick="showAboutView()" aria-label="Sobre mí" title="Sobre mí" class="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-3 py-2 text-xs font-extrabold text-violet-200 transition hover:border-violet-300/60 hover:bg-violet-500/20"><i class="fa-solid fa-circle-info"></i><span id="about-nav-label">SOBRE MÍ</span></button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- TOKEN MARKET: Keep card links, labels, buttons, and menus here. Token behavior lives in js/token-*.js. -->
+
+    <section id="mir4-token-market" aria-label="Cotizaciones de tokens MIR4">
+      <div class="token-market-shell">
+        <div class="token-market-content">
+          <a class="token-coin exdra" href="https://pnix.exchange/mir4/trade/EXDRA4-WEMIX" target="_blank" rel="noopener noreferrer" aria-label="EXDRA4, abrir mercado PNIX">
+            <span class="token-coin-icon token-coin-image"><img src="assets/t-icons/EX4.png" alt="exdra4 logo"></span><span class="token-coin-info"><span class="token-coin-symbol">EXDRA4</span><span class="token-coin-price" id="exdra4-price" data-reference="true" title="Valor de referencia visible en la captura aportada; pendiente de refresco en vivo">—</span></span>
+          </a>
+          <a class="token-coin exdra" href="https://pnix.exchange/mir4/trade/EXDRA3-WEMIX" target="_blank" rel="noopener noreferrer" aria-label="EXDRA3, abrir mercado PNIX">
+            <span class="token-coin-icon token-coin-image"><img src="assets/t-icons/EX3.png" alt="exdra3 logo"></span><span class="token-coin-info"><span class="token-coin-symbol">EXDRA3</span><span class="token-coin-price" id="exdra3-price" data-reference="true" title="Valor de referencia visible en la captura aportada; pendiente de refresco en vivo">—</span></span>
+          </a>
+          <a class="token-coin exdra" href="https://pnix.exchange/mir4/trade/EXDRA2-WEMIX" target="_blank" rel="noopener noreferrer" aria-label="EXDRA2, abrir mercado PNIX">
+            <span class="token-coin-icon token-coin-image"><img src="assets/t-icons/EX2.png" alt="exdra2 logo"></span><span class="token-coin-info"><span class="token-coin-symbol">EXDRA2</span><span class="token-coin-price" id="exdra2-price" data-reference="true" title="Valor de referencia visible en la captura aportada; pendiente de refresco en vivo">—</span></span>
+          </a>
+          <a class="token-coin exdra" href="https://pnix.exchange/mir4/trade/EXDRA1-WEMIX" target="_blank" rel="noopener noreferrer" aria-label="EXDRA1, abrir mercado PNIX">
+            <span class="token-coin-icon token-coin-image"><img src="assets/t-icons/EX1.png" alt="exdra1 logo"></span><span class="token-coin-info"><span class="token-coin-symbol">EXDRA1</span><span class="token-coin-price" id="exdra1-price" data-reference="true" title="Valor de referencia visible en la captura aportada; pendiente de refresco en vivo">—</span></span>
+          </a>
+          <a class="token-coin hydra" href="https://wemixplay.com/@hydra_ft" target="_blank" rel="noopener noreferrer" aria-label="HYDRA, abrir WEMIX PLAY">
+            <span class="token-coin-icon token-coin-image"><img src="assets/t-icons/HY.png" alt="hydra logo"></span><span class="token-coin-info"><span class="token-coin-symbol">HYDRA</span><span class="token-coin-price" id="hydra-price" data-reference="true" title="Valor de referencia visible en la captura aportada; pendiente de refresco en vivo">—</span></span>
+          </a>
+          <a class="token-coin draco" href="https://wemixplay.com/@draco_ft" target="_blank" rel="noopener noreferrer" aria-label="DRACO, abrir WEMIX PLAY">
+            <span class="token-coin-icon token-coin-image"><img src="assets/t-icons/DC.png" alt="draco logo"></span><span class="token-coin-info"><span class="token-coin-symbol">DRACO</span><span class="token-coin-price" id="draco-price" data-reference="true" title="Valor de referencia visible en la captura aportada; pendiente de refresco en vivo">—</span></span>
+          </a>
+          <a class="token-coin wemix" href="https://s.mexc.com/referral/YpXnnv6RUR" target="_blank" rel="noopener noreferrer" aria-label="WEMIX en MEXC">
+            <span class="token-coin-icon token-coin-image" aria-hidden="true"><img src="https://cache.wemixplay.com/WEMIXPLAY-RENEWAL/assets/png/chain-icon/mainnet.png" alt="WEMIX 3.0"></span><span class="token-coin-info"><span class="token-coin-symbol">WEMIX / USDT</span><span class="token-coin-price loading" id="wemix-price">Cargando…</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div id="home-view">
+    <!-- DARKOMENS INTRO / PAGE SUMMARY -->
+    <section aria-labelledby="site-intro-title" class="max-w-7xl mx-auto mb-6">
+        <div class="relative overflow-hidden rounded-2xl border border-slate-700/70 bg-gradient-to-br from-slate-900/95 via-[#0b1020]/95 to-[#111827]/90 px-5 py-5 sm:px-7 sm:py-6 shadow-xl shadow-black/20">
+            <div aria-hidden="true" class="absolute left-0 top-5 bottom-5 w-1 rounded-r-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700"></div>
+            <div class="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/10 text-amber-300 shadow-inner shadow-amber-500/5">
+                    <i class="fa-solid fa-dragon text-xl" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="mb-1.5 flex flex-wrap items-center gap-2">
+                        <span id="intro-community" class="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400">DARKOMENS COMMUNITY</span>
+                    </div>
+                    <h2 id="site-intro-title" class="font-orbitron text-lg sm:text-xl font-extrabold tracking-tight text-white brand-wordmark"><span class="brand-timers">TIMERS</span> <span class="brand-divider">|</span> <span class="brand-name-beta"><span class="brand-name">Mir4VE</span><span class="beta-superscript" title="Página en desarrollo">BETA</span></span></h2>
+                    <p id="intro-description" class="mt-2 max-w-4xl text-sm sm:text-[15px] leading-relaxed text-slate-300">Consulta los horarios de todos los eventos de MIR4 Global en tiempo real.</p>
+                </div>
+                <div class="live-schedule-tools shrink-0 rounded-2xl border border-slate-700/70 bg-slate-950/45 p-3 sm:p-4">
+                    <button type="button" id="global-alert-btn" onclick="toggleGlobalAudio()" aria-label="Alertas desactivadas" title="Alertas desactivadas" class="global-alert-minimal" aria-pressed="false">
+                        <span class="global-alert-orbit" aria-hidden="true"></span>
+                        <i id="global-alert-icon" class="fa-solid fa-bell-slash" aria-hidden="true"></i>
+                        <span id="global-alert-txt" class="alert-accessible-label">Alertas desactivadas</span>
+                    </button>
+                    <span id="intro-live-label" class="mt-2 block text-center text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">PANEL DE ALERTAS</span>
+                    <div class="alert-volume-compact" aria-label="Volumen exclusivo de la alerta principal">
+                        <div class="alert-volume-caption"><i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>VOLUMEN DE ALERTA</span><strong id="alert-volume-value">60%</strong></div>
+                        <div id="alert-volume-buttons" class="alert-volume-buttons" role="group" aria-label="Elegir volumen de la alerta principal">
+                            <button type="button" data-alert-volume="60" onclick="changeAlertVolume(60)" aria-label="Volumen 60%" aria-pressed="true" class="is-selected">60</button>
+                            <button type="button" data-alert-volume="70" onclick="changeAlertVolume(70)" aria-label="Volumen 70%" aria-pressed="false">70</button>
+                            <button type="button" data-alert-volume="80" onclick="changeAlertVolume(80)" aria-label="Volumen 80%" aria-pressed="false">80</button>
+                            <button type="button" data-alert-volume="90" onclick="changeAlertVolume(90)" aria-label="Volumen 90%" aria-pressed="false">90</button>
+                            <button type="button" data-alert-volume="100" onclick="changeAlertVolume(100)" aria-label="Volumen 100%" aria-pressed="false">100</button>
+                        </div>
+                    </div>
+                    <div class="alert-trigger-compact" aria-label="Disparador de alerta principal">
+                        <div class="alert-trigger-caption"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>DISPARADOR DE ALERTA</span><strong id="alert-trigger-value">1m</strong></div>
+                        <div id="alert-trigger-buttons" class="alert-trigger-buttons" role="group" aria-label="Elegir cuándo se activa la alerta principal">
+                            <button type="button" data-alert-trigger="5" onclick="changeAlertTrigger(5)" aria-label="Disparar a 5 minutos" aria-pressed="false">5m</button>
+                            <button type="button" data-alert-trigger="4" onclick="changeAlertTrigger(4)" aria-label="Disparar a 4 minutos" aria-pressed="false">4m</button>
+                            <button type="button" data-alert-trigger="3" onclick="changeAlertTrigger(3)" aria-label="Disparar a 3 minutos" aria-pressed="false">3m</button>
+                            <button type="button" data-alert-trigger="2" onclick="changeAlertTrigger(2)" aria-label="Disparar a 2 minutos" aria-pressed="false">2m</button>
+                            <button type="button" data-alert-trigger="1" onclick="changeAlertTrigger(1)" aria-label="Disparar a 1 minuto" aria-pressed="true" class="is-selected">1m</button>
+                        </div>
+                        <div id="alert-trigger-feedback" class="alert-trigger-feedback" role="status" aria-live="polite"></div>
+                        <div id="alert-trigger-cooldown" class="alert-trigger-cooldown" role="status" aria-live="polite">Disparador disponible</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPACT GROUPED NAVIGATION -->
+    <nav class="max-w-7xl mx-auto mb-6" aria-label="Categorías de eventos">
+        <div class="flex flex-wrap items-center gap-2 pb-2 text-xs font-orbitron font-bold" id="main-event-nav">
+            <button onclick="setTab('ALL')" id="tab-ALL" class="tab-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-black shadow-lg shadow-amber-500/20 transition-all duration-200 whitespace-nowrap"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span class="tab-label">TODAS</span></button>
+
+            <div class="nav-group" id="nav-group-mirage-ship">
+                <button type="button" id="nav-trigger-mirage-ship" class="nav-group-trigger" onclick="toggleNavMenu('nav-menu-mirage-ship')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-ship"></i><span>MIRAGE SHIP</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                <div id="nav-menu-mirage-ship" class="nav-submenu hidden" role="menu">
+                    <button type="button" id="nav-trigger-mirage-plano1" class="nav-submenu-option mirage-plano-trigger" onclick="toggleNavMenu('nav-menu-mirage-plano1')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-map"></i><span class="submenu-label" data-i18n="mirageLayer1">PLANO 1</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    <div id="nav-menu-mirage-plano1" class="nav-submenu nav-nested-menu hidden" role="menu">
+                        <button type="button" role="menuitem" data-tab="W1" onclick="chooseNavTab('W1','nav-menu-mirage-plano1')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W1</span></button>
+                        <button type="button" role="menuitem" data-tab="W2" onclick="chooseNavTab('W2','nav-menu-mirage-plano1')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W2</span></button>
+                        <button type="button" role="menuitem" data-tab="W3" onclick="chooseNavTab('W3','nav-menu-mirage-plano1')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W3</span></button>
+                    </div>
+                    <button type="button" id="nav-trigger-mirage-plano3" class="nav-submenu-option mirage-plano-trigger" onclick="toggleNavMenu('nav-menu-mirage-plano3')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-map-location-dot"></i><span class="submenu-label" data-i18n="mirageLayer3">PLANO 3</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    <div id="nav-menu-mirage-plano3" class="nav-submenu nav-nested-menu hidden" role="menu">
+                        <button type="button" role="menuitem" data-tab="P3_W1" onclick="chooseNavTab('P3_W1','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W1</span></button>
+                        <button type="button" role="menuitem" data-tab="P3_W2" onclick="chooseNavTab('P3_W2','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W2</span></button>
+                        <button type="button" role="menuitem" data-tab="P3_W3" onclick="chooseNavTab('P3_W3','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W3</span></button>
+                        <button type="button" role="menuitem" data-tab="P3_W4" onclick="chooseNavTab('P3_W4','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W4</span></button>
+                        <button type="button" role="menuitem" data-tab="P3_W5" onclick="chooseNavTab('P3_W5','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W5</span></button>
+                        <button type="button" role="menuitem" data-tab="P3_W6" onclick="chooseNavTab('P3_W6','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W6</span></button>
+                        <button type="button" role="menuitem" data-tab="P3_W7" onclick="chooseNavTab('P3_W7','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W7</span></button>
+                        <button type="button" role="menuitem" data-tab="P3_W8" onclick="chooseNavTab('P3_W8','nav-menu-mirage-plano3')" class="nav-submenu-option"><i class="fa-solid fa-crosshairs"></i><span class="submenu-label">W8</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-group" id="nav-group-domination">
+                <button type="button" id="nav-trigger-domination" class="nav-group-trigger" onclick="toggleNavMenu('nav-menu-domination')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-dragon"></i><span data-nav-label="domination">DOMINACIÓN</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                <div id="nav-menu-domination" class="nav-submenu hidden" role="menu">
+                    <button type="button" role="menuitem" data-tab="TORRE" onclick="chooseNavTab('TORRE','nav-menu-domination')" class="nav-submenu-option"><i class="fa-solid fa-door-open w-4 text-center"></i><span class="submenu-label" data-tab-label="TORRE">TORRE</span></button>
+                </div>
+            </div>
+
+            <div class="nav-group" id="nav-group-ms-p11p12">
+                <button type="button" id="nav-trigger-ms-p11p12" class="nav-group-trigger" onclick="toggleNavMenu('nav-menu-ms-p11p12')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-shield-halved"></i><span data-nav-label="msP11P12">𝐏𝟏𝟏 &amp; 𝐏𝟏𝟐</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                <div id="nav-menu-ms-p11p12" class="nav-submenu hidden" role="menu">
+                    <button type="button" role="menuitem" data-tab="FRENESI" onclick="chooseNavTab('FRENESI','nav-menu-ms-p11p12')" class="nav-submenu-option"><i class="fa-solid fa-bolt w-4 text-center"></i><span class="submenu-label" data-tab-label="FRENESI">FRENESÍ</span></button>
+                    <button type="button" role="menuitem" data-tab="FURIA" onclick="chooseNavTab('FURIA','nav-menu-ms-p11p12')" class="nav-submenu-option"><i class="fa-solid fa-fire w-4 text-center"></i><span class="submenu-label" data-tab-label="FURIA">FURIA</span></button>
+                </div>
+            </div>
+
+            <div class="nav-group" id="nav-group-ms-sp">
+                <button type="button" id="nav-trigger-ms-sp" class="nav-group-trigger" onclick="toggleNavMenu('nav-menu-ms-sp')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-feather-pointed"></i><span data-nav-label="msSp">MS &amp; SP</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                <div id="nav-menu-ms-sp" class="nav-submenu hidden" role="menu">
+                    <button type="button" role="menuitem" data-tab="LIDERES" onclick="chooseNavTab('LIDERES','nav-menu-ms-sp')" class="nav-submenu-option"><i class="fa-solid fa-crown w-4 text-center"></i><span class="submenu-label" data-tab-label="LIDERES">LIDER III</span></button>
+                    <button type="button" role="menuitem" data-tab="CIMA" onclick="chooseNavTab('CIMA','nav-menu-ms-sp')" class="nav-submenu-option"><i class="fa-solid fa-mountain w-4 text-center"></i><span class="submenu-label" data-tab-label="CIMA">CIMA</span></button>
+                </div>
+            </div>
+
+            <div class="nav-group" id="nav-group-world-boss">
+                <button type="button" id="nav-trigger-world-boss" class="nav-group-trigger" onclick="toggleNavMenu('nav-menu-world-boss')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-tower-observation"></i><span data-nav-label="worldBoss">WORLD BOSS</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                <div id="nav-menu-world-boss" class="nav-submenu hidden" role="menu">
+                    <button type="button" role="menuitem" data-tab="WB_VALLES" onclick="chooseNavTab('WB_VALLES','nav-menu-world-boss')" class="nav-submenu-option"><i class="fa-solid fa-skull w-4 text-center"></i><span class="submenu-label" data-tab-label="WB_VALLES">VALLES</span></button>
+                    <button type="button" role="menuitem" data-tab="WB_LABERINTOS" onclick="chooseNavTab('WB_LABERINTOS','nav-menu-world-boss')" class="nav-submenu-option"><i class="fa-solid fa-khanda w-4 text-center"></i><span class="submenu-label" data-tab-label="WB_LABERINTOS">LABERINTOS</span></button>
+                </div>
+            </div>
+
+            <div class="nav-group" id="nav-group-other-content">
+                <button type="button" id="nav-trigger-other-content" class="nav-group-trigger" onclick="toggleNavMenu('nav-menu-other-content')" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-compass-drafting"></i><span data-nav-label="otherContent">OTROS CONTENIDOS</span><i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                <div id="nav-menu-other-content" class="nav-submenu hidden" role="menu">
+                    <button type="button" role="menuitem" data-tab="PURGATORIO" onclick="chooseNavTab('PURGATORIO','nav-menu-other-content')" class="nav-submenu-option"><i class="fa-solid fa-dungeon w-4 text-center"></i><span class="submenu-label" data-tab-label="PURGATORIO">PURGATORIO</span></button>
+                    <button type="button" role="menuitem" data-tab="ORATORIO" onclick="chooseNavTab('ORATORIO','nav-menu-other-content')" class="nav-submenu-option"><i class="fa-solid fa-ghost w-4 text-center"></i><span class="submenu-label" data-tab-label="ORATORIO">ORATORIO CRÍPTICO</span></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CARDS CONTAINER -->
+    <main class="events-main max-w-7xl mx-auto">
+        <div id="alert-arm-notice" class="alert-arm-notice hidden" role="status" aria-live="polite"></div>
+        <div id="events-grid-shell" class="events-grid-shell">
+            <button type="button" id="all-events-prev" class="all-events-side-nav all-events-side-nav-prev hidden" onclick="navigateAllEventsPage(-1)" aria-label="Página anterior" title="Página anterior" aria-controls="events-grid" disabled>
+                <svg viewBox="0 0 24 24" width="25" height="25" fill="none" aria-hidden="true" focusable="false"><path d="M14.75 4.75 7.5 12l7.25 7.25M8 12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- CARDS GENERATED DYNAMICALLY BY JS -->
+            </div>
+            <button type="button" id="all-events-next" class="all-events-side-nav all-events-side-nav-next hidden" onclick="navigateAllEventsPage(1)" aria-label="Página siguiente" title="Página siguiente" aria-controls="events-grid" disabled>
+                <svg viewBox="0 0 24 24" width="25" height="25" fill="none" aria-hidden="true" focusable="false"><path d="m9.25 4.75 7.25 7.25-7.25 7.25M16 12H5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+        <div id="all-events-page-status" class="all-events-page-status hidden" role="status" aria-live="polite"></div>
+    </main>
+
+    </div> <!-- /#home-view -->
+
+    <!-- ABOUT / PROJECT GUIDE: independent reading view; timer engine keeps running -->
+    <main id="about-view" class="hidden max-w-7xl mx-auto mb-8 px-3 sm:px-5">
+      <section class="about-shell relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-slate-950 via-[#101326] to-[#171126] p-5 sm:p-8 lg:p-10 shadow-2xl">
+        <div class="relative z-10">
+          <div class="flex flex-wrap items-center gap-2.5 mb-5">
+            <span class="inline-flex items-center gap-2 rounded-full border border-violet-300/30 bg-violet-400/10 px-3.5 py-1.5 text-[11px] font-extrabold tracking-[.16em] text-violet-200"><i class="fa-solid fa-book-open"></i><span id="about-eyebrow">GUÍA DEL PROYECTO</span></span>
+            <span class="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1.5 text-[10px] font-black tracking-[.18em] text-amber-200"><span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>BETA</span>
+            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/5 px-3.5 py-1.5 text-[10px] font-bold tracking-wider text-emerald-200"><i class="fa-solid fa-heart"></i><span id="about-community-tag">HECHO PARA LA COMUNIDAD</span></span>
+          </div>
+          <div class="max-w-4xl">
+            <h2 id="about-title" class="about-hero-title text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">TIMERS | Mir4VE · Comunidad DarkOmens</h2>
+            <p id="about-lead" class="mt-5 max-w-3xl text-base sm:text-lg leading-8 text-slate-300"></p>
+          </div>
+          <div class="about-highlights mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="about-highlight"><span class="about-highlight-icon text-amber-200"><i class="fa-solid fa-stopwatch"></i></span><span id="about-highlight-timers">HORARIOS A SIMPLE VISTA</span></div>
+            <div class="about-highlight"><span class="about-highlight-icon text-sky-200"><i class="fa-solid fa-bell"></i></span><span id="about-highlight-alerts">AVISOS PARA NO PERDERTE NADA</span></div>
+            <div class="about-highlight"><span class="about-highlight-icon text-emerald-200"><i class="fa-solid fa-mobile-screen"></i></span><span id="about-highlight-responsive">ORDENADOR Y MÓVIL</span></div>
+          </div>
+
+          <div class="about-section-heading mt-10 mb-5"><div><p id="about-features-eyebrow" class="text-[10px] font-black uppercase tracking-[.24em] text-violet-300">EXPLORA LA PLATAFORMA</p><h3 id="about-features-title" class="mt-1 text-xl sm:text-2xl font-extrabold text-white">Todo lo que puedes hacer</h3></div><span class="about-heading-mark"><i class="fa-solid fa-layer-group"></i></span></div>
+          <div class="about-feature-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+            <article class="about-feature-card about-feature-card-wide"><div class="about-card-icon text-amber-200 bg-amber-400/10 border-amber-300/20"><i class="fa-solid fa-calendar-check"></i></div><div><h3 id="about-schedule-title">Horarios y temporizadores</h3><p id="about-schedule" class="mt-2"></p></div></article>
+            <article class="about-feature-card"><div class="about-card-icon text-rose-200 bg-rose-400/10 border-rose-300/20"><i class="fa-solid fa-bell"></i></div><div><h3 id="about-alerts-title">Alertas sonoras</h3><p id="about-alerts" class="mt-2"></p></div></article>
+            <article class="about-feature-card"><div class="about-card-icon text-sky-200 bg-sky-400/10 border-sky-300/20"><i class="fa-solid fa-earth-americas"></i></div><div><h3 id="about-regions-title">Región e idioma</h3><p id="about-regions" class="mt-2"></p></div></article>
+            <article class="about-feature-card"><div class="about-card-icon text-violet-200 bg-violet-400/10 border-violet-300/20"><i class="fa-solid fa-sliders"></i></div><div><h3 id="about-locastore-title">Preferencias guardadas</h3><p id="about-locastore" class="mt-2"></p></div></article>
+            <article class="about-feature-card"><div class="about-card-icon text-emerald-200 bg-emerald-400/10 border-emerald-300/20"><i class="fa-solid fa-users"></i></div><div><h3 id="about-presence-title">Comunidad en línea</h3><p id="about-presence" class="mt-2"></p></div></article>
+            <article class="about-feature-card"><div class="about-card-icon text-fuchsia-200 bg-fuchsia-400/10 border-fuchsia-300/20"><i class="fa-solid fa-compass"></i></div><div><h3 id="about-use-title">Una navegación sencilla</h3><p id="about-use"></p></div></article>
+          </div>
+
+          <div class="about-section-heading mt-10 mb-5"><div><p id="about-roadmap-eyebrow" class="text-[10px] font-black uppercase tracking-[.24em] text-emerald-300">EVOLUCIÓN CONTINUA</p><h3 id="about-roadmap-title" class="mt-1 text-xl sm:text-2xl font-extrabold text-white">Lo que puede venir después</h3></div><span class="about-heading-mark about-heading-mark-green"><i class="fa-solid fa-route"></i></span></div>
+          <div class="about-roadmap rounded-2xl border border-emerald-300/20 bg-emerald-400/[.045] p-5 sm:p-6">
+            <p id="about-roadmap-lead" class="max-w-3xl text-sm sm:text-base leading-7 text-slate-300"></p>
+            <div class="about-roadmap-grid mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="about-roadmap-item"><i class="fa-solid fa-wand-magic-sparkles"></i><h4 id="about-roadmap-one-title">Más comodidad</h4><p id="about-roadmap-one"></p></div>
+              <div class="about-roadmap-item"><i class="fa-solid fa-calendar-days"></i><h4 id="about-roadmap-two-title">Información más clara</h4><p id="about-roadmap-two"></p></div>
+              <div class="about-roadmap-item"><i class="fa-solid fa-comments"></i><h4 id="about-roadmap-three-title">Ideas de la comunidad</h4><p id="about-roadmap-three"></p></div>
+            </div>
+            <p id="about-roadmap-note" class="mt-4 text-xs leading-6 text-emerald-100/60"></p>
+          </div>
+
+          <div class="about-community-panel mt-6 rounded-2xl border border-pink-300/20 bg-gradient-to-r from-pink-500/[.07] via-violet-500/[.06] to-transparent p-5 sm:p-7">
+            <div class="flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-8">
+              <div class="about-community-icon shrink-0"><i class="fa-solid fa-heart"></i></div>
+              <div class="min-w-0 flex-1"><p id="about-fan-eyebrow" class="text-[10px] font-black uppercase tracking-[.22em] text-pink-200">DE FANS PARA FANS</p><h3 id="about-fan-title" class="mt-1 text-xl sm:text-2xl font-black text-white">Un proyecto de la comunidad DarkOmens</h3><p id="about-fan" class="mt-2 text-sm sm:text-base leading-7 text-slate-300"></p><p id="about-feedback" class="mt-3 text-sm leading-7 text-slate-300"></p></div>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href="https://www.instagram.com/shovi.oficial/" target="_blank" rel="noopener noreferrer" class="about-cta about-cta-instagram"><i class="fa-brands fa-instagram text-lg"></i><span id="about-instagram">Escribir por Instagram</span><i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i></a>
+              <button type="button" onclick="showHomeView()" class="about-cta about-cta-home"><i class="fa-solid fa-house"></i><span id="about-back">Volver a los temporizadores</span></button>
+            </div>
+          </div>
+          <p id="about-disclaimer" class="mt-5 border-t border-white/5 pt-4 text-xs leading-6 text-slate-500"></p>
+        </div>
+      </section>
+    </main>
+
+
+    <!-- SITE CREDITS FOOTER: copyright, quality seal, and vector recognition marks. -->
+    <footer class="site-credits-footer max-w-7xl mx-auto" aria-label="Créditos, reconocimiento y derechos de autor">
+        <div class="site-credits-footer__panel">
+            <div class="site-credits-footer__top">
+                <a class="site-credits-footer__identity" href="https://www.instagram.com/shovi.oficial/" target="_blank" rel="noopener noreferrer" aria-label="Visitar el perfil de Sh0V1 en Instagram">
+                    <img src="assets/credits/logo-sh0v1.svg" alt="Sh0V1" width="150" height="48" loading="lazy" decoding="async">
+                    <span class="site-credits-footer__identity-copy">
+                        <span class="site-credits-footer__eyebrow">PROYECTO INDEPENDIENTE</span>
+                        <span class="site-credits-footer__heading">TIMERS <span aria-hidden="true">/</span> MIR4VE</span>
+                    </span>
+                </a>
+                <span class="site-credits-footer__quality" aria-label="Diseñado para la comunidad">
+                    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false"><path d="M10 1.6 12.2 6l4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8L3 6.7 7.8 6 10 1.6Z" fill="currentColor"/><path d="m7.2 9.9 1.8 1.8 3.9-4" fill="none" stroke="#07111d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>HECHO PARA LA COMUNIDAD</span>
+                </span>
+            </div>
+
+            <div class="site-credits-footer__divider" role="presentation"></div>
+
+            <div class="site-credits-footer__recognition">
+                <p class="site-credits-footer__section-label">PLATAFORMAS Y HERRAMIENTAS RECONOCIDAS</p>
+                <nav class="site-credits-footer__logos" aria-label="Plataformas y herramientas reconocidas">
+                    <a class="site-credits-footer__logo-link site-credits-footer__logo-link--mir4" href="https://mir4global.com/" target="_blank" rel="noopener noreferrer" aria-label="Visitar MIR4 Global">
+                        <img src="assets/credits/logo-mir4.svg" alt="MIR4" width="142" height="42" loading="lazy" decoding="async">
+                    </a>
+                    <a class="site-credits-footer__logo-link site-credits-footer__logo-link--github" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="Visitar GitHub">
+                        <img src="assets/credits/logo-github.svg" alt="GitHub" width="142" height="42" loading="lazy" decoding="async">
+                    </a>
+                    <a class="site-credits-footer__logo-link site-credits-footer__logo-link--chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="Visitar ChatGPT">
+                        <img src="assets/credits/logo-chatgpt.svg" alt="ChatGPT" width="142" height="42" loading="lazy" decoding="async">
+                    </a>
+                    <a class="site-credits-footer__logo-link site-credits-footer__logo-link--gemini" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Visitar Gemini">
+                        <img src="assets/credits/logo-gemini.svg" alt="Gemini" width="142" height="42" loading="lazy" decoding="async">
+                    </a>
+                </nav>
+            </div>
+
+            <div class="site-credits-footer__bottom">
+                <p>© 2026 <strong>MIR4VE Timers</strong>. Proyecto comunitario independiente.</p>
+                <p class="site-credits-footer__legal">Las marcas se muestran con fines de reconocimiento; pertenecen a sus respectivos titulares.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING EVENT PROMOTION: fixed, levitating, minimizable; opens official details in a new tab. -->
+    <aside id="floating-event-promo" aria-label="Evento destacado Snowy Night Wish Festival">
+        <a
+            class="floating-event-promo__link"
+            id="floating-event-promo__link"
+            href="https://forum.mir4global.com/post/2762"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Ver los detalles de Snowy Night Wish Festival (se abre en una pestaña nueva)"
+        >
+            <img
+                class="floating-event-promo__image"
+                src="assets/bg/new-event.webp"
+                alt="Snowy Night Wish Festival — evento de MIR4 Global hasta el 18 de enero de 2027 a las 23:59 (UTC+8)"
+                width="380"
+                height="460"
+                decoding="async"
+                draggable="false"
+            >
+        </a>
+        <button
+            class="floating-event-promo__close"
+            type="button"
+            aria-label="Minimizar promoción del evento"
+            aria-expanded="true"
+            aria-controls="floating-event-promo__link"
+            title="Minimizar promoción"
+        >×</button>
+        <button
+            class="floating-event-promo__restore"
+            type="button"
+            aria-label="Mostrar promoción del evento"
+            aria-expanded="false"
+            aria-controls="floating-event-promo__link"
+            title="Mostrar evento"
+            tabindex="-1"
+        >
+            <span class="floating-event-promo__restore-icon" aria-hidden="true">❄</span>
+            <span class="floating-event-promo__restore-label">EVENTO</span>
+        </button>
+    </aside>
+
+    <!-- Full-page lock used only during the main-alert volume preview. -->
+    <div id="preview-page-overlay" class="hidden" aria-hidden="true"></div>
+
+    <!-- STOP SOUND OVERLAY FLOATING TOAST -->
+    <div id="alarm-toast" class="hidden" role="status" aria-live="polite" aria-atomic="true">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+        <div>
+            <div id="toast-title">¡EVENTO ACTIVADO!</div>
+            <div id="toast-sub">Alerta sonora de TIMERS | Mir4VE</div>
+        </div>
+        <button type="button" onclick="stopChimeSound()">DETENER</button>
+    </div>
+
+    <script src="js/site-core.js"></script>
+    <!-- Isolated UI modules: reading-mode behavior and static interface localization. -->
+    <script src="js/reading-mode.js"></script>
+    <script src="js/ui-localization.js"></script>
+    <script src="js/token-exdra.js"></script>
+    <script src="js/token-wemix.js"></script>
+  <script src="js/token-hydra-draco.js"></script>
+    <!-- Floating event promotion behavior (isolated module). -->
+    <script src="js/floating-event.js"></script>
+    <!-- Local browser notifications. The separate Service Worker only caches the app shell; no remote Push endpoints. -->
+    <script src="js/local-notifications.js"></script>
+</body>
+</html>

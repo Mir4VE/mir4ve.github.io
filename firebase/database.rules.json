@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "mir4-presence": {
+      "na-server": {
+        ".read": "auth != null",
+        "$ipHash": {
+          ".write": "auth != null && !newData.exists() && !data.child('connections').hasChildren()",
+          "connections": {
+            "$uidOrLegacyConnectionKey": {
+              ".write": "auth != null && ($uidOrLegacyConnectionKey === auth.uid || data.child('uid').val() === auth.uid || newData.child('uid').val() === auth.uid)"
+            }
+          }
+        }
+      }
+    }
+  }
+}
